@@ -286,7 +286,7 @@ document.documentElement.style.setProperty('--sc', BRAND.secondary);
 <!-- ════════════════════════════════════════════ -->
 
 <div id="root">
-  <!-- Top Bar -->
+  <!-- Top Bar — hidden until logged in -->
   <div id="topbar" style="display:none">
     <div class="tb-brand">
       <div class="tb-logo" id="tbLogo">🦷</div>
@@ -303,13 +303,13 @@ document.documentElement.style.setProperty('--sc', BRAND.secondary);
     </div>
   </div>
 
-  <!-- Sync Status Strip -->
-  <div id="syncStrip" class="hidden"></div>
+  <!-- Sync Status Strip — hidden until logged in -->
+  <div id="syncStrip" style="display:none"></div>
 
-  <!-- Pages -->
-  <div id="pages" style="display:none"></div>
+  <!-- Pages — hidden until logged in -->
+  <div id="pages" style="display:none;padding:14px;padding-bottom:80px;flex:1;overflow-y:auto"></div>
 
-  <!-- Bottom Nav -->
+  <!-- Bottom Nav — hidden until logged in -->
   <nav id="bnav" style="display:none">
     <button class="ni on" data-tab="home"><div class="ni-ic">🏠</div>Home</button>
     <button class="ni" data-tab="patients"><div class="ni-ic">🧑‍⚕️</div>Patients</button>
@@ -317,8 +317,36 @@ document.documentElement.style.setProperty('--sc', BRAND.secondary);
     <button class="ni" data-tab="export"><div class="ni-ic">📊</div>Export</button>
   </nav>
 
-  <!-- Login -->
-  <div id="loginWrap"></div>
+  <!-- Login — visible immediately -->
+  <div id="loginWrap" style="flex:1;overflow-y:auto">
+    <div class="login-screen">
+      <div class="login-logo">🦷</div>
+      <div class="login-name">LIGO Dental</div>
+      <div class="login-sub">Patient Management System</div>
+      <div class="login-card">
+        <div class="tabbar">
+          <button class="tbt on" id="lt1" onclick="lTab(1)">Sign In</button>
+          <button class="tbt" id="lt2" onclick="lTab(2)">New Account</button>
+        </div>
+        <div id="lf1">
+          <div class="fg"><label class="fl">Username</label><input class="fi" id="lun" placeholder="e.g. dr.priya" autocomplete="username"/></div>
+          <div class="fg"><label class="fl">Password</label><input class="fi" id="lpw" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+          <button class="btn btn-pr btn-fw" onclick="doLogin()">Sign In →</button>
+          <div style="margin-top:14px;background:#F0F5F9;border-radius:10px;padding:12px;text-align:center">
+            <div style="font-size:11px;color:#666;margin-bottom:4px">Default Admin Login</div>
+            <div style="font-size:13px;font-weight:700;color:#0077B6">admin@ligo &nbsp;/&nbsp; admin123</div>
+          </div>
+        </div>
+        <div id="lf2" style="display:none">
+          <div class="fg"><label class="fl">Username</label><input class="fi" id="sun" placeholder="Choose a username" autocomplete="username"/></div>
+          <div class="fg"><label class="fl">Role</label><select class="fs" id="srl"><option value="staff">Staff / Doctor</option><option value="admin">Admin</option></select></div>
+          <div class="fg"><label class="fl">Password</label><input class="fi" id="spw" type="password" placeholder="Create password (min 4 chars)" autocomplete="new-password"/></div>
+          <div class="fg"><label class="fl">Confirm Password</label><input class="fi" id="spw2" type="password" placeholder="Repeat password" autocomplete="new-password"/></div>
+          <button class="btn btn-pr btn-fw" onclick="doSignup()">Create Account</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Modal area -->
@@ -609,36 +637,19 @@ function render(){
 //  LOGIN
 // ══════════════════════════════════════════════════════
 function renderLogin(){
-  document.getElementById("topbar").style.display   = "none";
-  document.getElementById("syncStrip").style.display = "none";
-  document.getElementById("pages").style.display    = "none";
-  document.getElementById("bnav").style.display     = "none";
+  // Update brand name in the static login HTML
+  const ln = document.querySelector(".login-name");
+  const ls = document.querySelector(".login-sub");
+  const ll = document.querySelector(".login-logo");
+  if(ln) ln.textContent = BRAND.name;
+  if(ls) ls.textContent = BRAND.tagline;
+  if(ll) ll.textContent = BRAND.logo;
+  // Show login, hide app shell
   document.getElementById("loginWrap").style.display = "";
-  document.getElementById("loginWrap").innerHTML = `
-  <div class="login-screen">
-    <div class="login-logo">🦷</div>
-    <div class="login-name">${BRAND.name}</div>
-    <div class="login-sub">${BRAND.tagline}</div>
-    <div class="login-card">
-      <div class="tabbar">
-        <button class="tbt on" id="lt1" onclick="lTab(1)">Sign In</button>
-        <button class="tbt" id="lt2" onclick="lTab(2)">New Account</button>
-      </div>
-      <div id="lf1">
-        <div class="fg"><label class="fl">Username</label><input class="fi" id="lun" placeholder="e.g. dr.priya"/></div>
-        <div class="fg"><label class="fl">Password</label><input class="fi" id="lpw" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
-        <button class="btn btn-pr btn-fw" onclick="doLogin()">Sign In →</button>
-        <p style="text-align:center;font-size:11px;color:#aaa;margin-top:12px">Default admin: <b>admin@ligo</b> / <b>admin123</b></p>
-      </div>
-      <div id="lf2" style="display:none">
-        <div class="fg"><label class="fl">Username</label><input class="fi" id="sun" placeholder="Choose a username"/></div>
-        <div class="fg"><label class="fl">Role</label><select class="fs" id="srl"><option value="staff">Staff / Doctor</option><option value="admin">Admin</option></select></div>
-        <div class="fg"><label class="fl">Password</label><input class="fi" id="spw" type="password" placeholder="Create password (min 4 chars)"/></div>
-        <div class="fg"><label class="fl">Confirm Password</label><input class="fi" id="spw2" type="password" placeholder="Repeat password"/></div>
-        <button class="btn btn-pr btn-fw" onclick="doSignup()">Create Account</button>
-      </div>
-    </div>
-  </div>`;
+  document.getElementById("topbar").style.display    = "none";
+  document.getElementById("syncStrip").style.display = "none";
+  document.getElementById("pages").style.display     = "none";
+  document.getElementById("bnav").style.display      = "none";
 }
 
 window.lTab = n => {
@@ -684,11 +695,12 @@ window.doSignup = async () => {
 async function loginAs(user){
   await LDB.put("settings",{key:"session",value:user});
   S.user = user;
-  document.getElementById("loginWrap").style.display = "none";
-  document.getElementById("topbar").style.display    = "";
-  document.getElementById("syncStrip").style.display = "";
-  document.getElementById("pages").style.display     = "";
-  document.getElementById("bnav").style.display      = "";
+  // Hide login, show app shell
+  document.getElementById("loginWrap").style.display  = "none";
+  document.getElementById("topbar").style.display     = "flex";
+  document.getElementById("syncStrip").style.display  = "flex";
+  document.getElementById("pages").style.display      = "block";
+  document.getElementById("bnav").style.display       = "flex";
   document.getElementById("tbName").textContent = BRAND.name;
   document.getElementById("tbLogo").textContent = BRAND.logo;
   await loadLocal();
@@ -1611,16 +1623,18 @@ document.querySelectorAll(".ni").forEach(b =>
   if(sess?.value){
     S.user = sess.value;
     S.usingDefaultPw = sess.value.usingDefaultPw === true;
+    // Hide login, show app
     document.getElementById("loginWrap").style.display  = "none";
-    document.getElementById("topbar").style.display     = "";
-    document.getElementById("syncStrip").style.display  = "";
-    document.getElementById("pages").style.display      = "";
-    document.getElementById("bnav").style.display       = "";
+    document.getElementById("topbar").style.display     = "flex";
+    document.getElementById("syncStrip").style.display  = "flex";
+    document.getElementById("pages").style.display      = "block";
+    document.getElementById("bnav").style.display       = "flex";
     document.getElementById("tbName").textContent = BRAND.name;
     document.getElementById("tbLogo").textContent = BRAND.logo;
     await loadLocal(); updateSyncUI(); render();
     if(S.online) syncNow();
   } else {
+    // Show login (already visible by default, just update brand)
     renderLogin();
   }
 })();
