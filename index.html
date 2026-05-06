@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="theme-color" content="#0077B6"/>
+<title>LIGO Dental</title>
+<link rel="manifest" href="#"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════
+   BRAND — change only this block to rebrand entire app
+═══════════════════════════════════════════════════════ */
+:root {
+  --pr: #0077B6;
+  --sc: #00B4D8;
+  /* ─────────────────────────────────────────────────── */
+  --pl: color-mix(in srgb, var(--pr) 12%, transparent);
+  --pm: color-mix(in srgb, var(--pr) 35%, transparent);
+  --bg: #F0F5F9;
+  --cd: #FFFFFF;
+  --tx: #0D1B2A;
+  --mu: #5F7388;
+  --br: #DDE4ED;
+  --dn: #E53E3E;
+  --ok: #2F9E5A;
+  --warn: #D97706;
+  --rr: 18px;
+  --rs: 12px;
+  --sh: 0 2px 16px rgba(0,0,0,.07);
+  --sh2: 0 8px 32px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5{font-family:'Outfit',sans-serif}
+button{font-family:'DM Sans',sans-serif;cursor:pointer}
+input,select,textarea{font-family:'DM Sans',sans-serif}
+
+/* ── App Shell ── */
+#root{height:100vh;max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:var(--cd);position:relative;box-shadow:0 0 60px rgba(0,0,0,.15)}
+
+/* ── Top Bar ── */
+#topbar{background:var(--cd);padding:12px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid var(--br);position:relative;z-index:50;flex-shrink:0}
+.tb-brand{display:flex;align-items:center;gap:10px}
+.tb-logo{width:36px;height:36px;background:linear-gradient(135deg,var(--pr),var(--sc));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;box-shadow:0 3px 10px var(--pm)}
+.tb-name{font-family:'Outfit',sans-serif;font-weight:800;font-size:15px;color:var(--tx);line-height:1.1}
+.tb-page{font-size:10px;color:var(--mu);font-weight:500;letter-spacing:.3px}
+.tb-actions{display:flex;gap:6px}
+.ib{width:34px;height:34px;border:none;background:var(--bg);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--mu);transition:all .18s;position:relative}
+.ib:hover{background:var(--pl);color:var(--pr)}
+.ib .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--ok);border-radius:50%;border:1.5px solid var(--cd)}
+.ib .dot.warn{background:var(--warn)}
+.ib .dot.off{background:var(--dn)}
+
+/* ── Sync Status Strip ── */
+#syncStrip{padding:6px 16px;font-size:11px;font-weight:500;display:flex;align-items:center;gap:6px;flex-shrink:0;transition:all .3s}
+#syncStrip.ok{background:#ECFDF5;color:#166534;border-bottom:1px solid #BBF7D0}
+#syncStrip.pending{background:#FFFBEB;color:#92400E;border-bottom:1px solid #FDE68A}
+#syncStrip.offline{background:#FEF2F2;color:#991B1B;border-bottom:1px solid #FECACA}
+#syncStrip.hidden{display:none}
+.spin{width:12px;height:12px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:sp .6s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── Pages ── */
+#pages{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 14px 80px;scroll-behavior:smooth}
+#pages::-webkit-scrollbar{width:3px}
+#pages::-webkit-scrollbar-thumb{background:var(--br);border-radius:2px}
+
+/* ── Bottom Nav ── */
+#bnav{background:var(--cd);border-top:1.5px solid var(--br);display:flex;position:absolute;bottom:0;left:0;right:0;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+.ni{flex:1;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;color:var(--mu);font-size:9.5px;font-weight:500;letter-spacing:.2px;transition:color .18s}
+.ni.on{color:var(--pr)}
+.ni-ic{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .18s}
+.ni.on .ni-ic{background:var(--pl);transform:translateY(-1px)}
+
+/* ── Cards ── */
+.card{background:var(--cd);border-radius:var(--rr);padding:16px;box-shadow:var(--sh);margin-bottom:12px;border:1px solid var(--br)}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-ttl{font-family:'Outfit',sans-serif;font-weight:700;font-size:15px}
+
+/* ── Gradient Hero Card ── */
+.hero-card{border-radius:var(--rr);padding:18px;margin-bottom:12px;background:linear-gradient(135deg,var(--pr) 0%,var(--sc) 100%);color:#fff;box-shadow:0 6px 24px var(--pm);border:none;position:relative;overflow:hidden}
+.hero-card::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(255,255,255,.08);border-radius:50%}
+.hero-card::after{content:'';position:absolute;bottom:-40px;left:-20px;width:100px;height:100px;background:rgba(255,255,255,.05);border-radius:50%}
+
+/* ── Stats Grid ── */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--cd);border-radius:var(--rr);padding:14px 12px;box-shadow:var(--sh);text-align:center;border:1px solid var(--br)}
+.stat-v{font-family:'Outfit',sans-serif;font-weight:800;font-size:24px;color:var(--pr);line-height:1}
+.stat-l{font-size:10.5px;color:var(--mu);margin-top:4px;font-weight:500}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 20px;border-radius:var(--rs);border:none;font-family:'Outfit',sans-serif;font-weight:600;font-size:13px;transition:all .18s;letter-spacing:.1px}
+.btn-pr{background:linear-gradient(135deg,var(--pr),var(--sc));color:#fff;box-shadow:0 3px 12px var(--pm)}
+.btn-pr:hover{transform:translateY(-1px);box-shadow:0 5px 18px var(--pm)}
+.btn-pr:active{transform:translateY(0)}
+.btn-ot{background:transparent;color:var(--pr);border:2px solid var(--pr)}
+.btn-dn{background:var(--dn);color:#fff}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-gh{background:var(--bg);color:var(--tx);border:1.5px solid var(--br)}
+.btn-wa{background:#25D366;color:#fff;box-shadow:0 3px 12px rgba(37,211,102,.3)}
+.btn-sm{padding:7px 13px;font-size:12px;border-radius:9px}
+.btn-fw{width:100%}
+
+/* ── Form ── */
+.fg{margin-bottom:13px}
+.fl{display:block;font-size:11px;font-weight:600;color:var(--mu);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.fi,.fs,.ft{width:100%;padding:11px 13px;border:1.5px solid var(--br);border-radius:var(--rs);font-size:14px;background:var(--bg);color:var(--tx);outline:none;transition:all .18s}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--pr);background:#fff;box-shadow:0 0 0 3px var(--pl)}
+.ft{resize:vertical;min-height:75px;line-height:1.5}
+.fi-row{display:grid;gap:8px}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;gap:4px}
+.b-pr{background:var(--pl);color:var(--pr)}
+.b-ok{background:#DCFCE7;color:#166534}
+.b-dn{background:#FEE2E2;color:#991B1B}
+.b-warn{background:#FEF3C7;color:#92400E}
+.b-mu{background:var(--bg);color:var(--mu);border:1px solid var(--br)}
+
+/* ── Patient Card ── */
+.pt-card{background:var(--cd);border-radius:var(--rr);padding:14px;margin-bottom:10px;box-shadow:var(--sh);display:flex;align-items:center;gap:13px;cursor:pointer;transition:all .18s;border:1px solid var(--br);border-left:4px solid var(--pr)}
+.pt-card:hover{transform:translateX(3px);box-shadow:var(--sh2)}
+.pt-card:active{transform:translateX(1px)}
+.av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--pr),var(--sc));display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;flex-shrink:0}
+.pt-name{font-family:'Outfit',sans-serif;font-weight:700;font-size:14px}
+.pt-meta{font-size:11.5px;color:var(--mu);margin-top:2px}
+
+/* ── Search ── */
+.search-wrap{position:relative;margin-bottom:14px}
+.search-wrap input{width:100%;padding:11px 13px 11px 40px;border:1.5px solid var(--br);border-radius:var(--rs);font-size:14px;background:var(--cd);outline:none;transition:all .18s}
+.search-wrap input:focus{border-color:var(--pr);box-shadow:0 0 0 3px var(--pl)}
+.search-ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:15px;pointer-events:none}
+
+/* ── Chips ── */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.chip{padding:6px 13px;border-radius:20px;border:1.5px solid var(--br);background:var(--bg);font-size:12px;font-weight:500;cursor:pointer;transition:all .18s;user-select:none}
+.chip.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.chip:hover:not(.on){border-color:var(--pr);color:var(--pr)}
+
+/* ── Modal / Sheet ── */
+.ov{position:fixed;inset:0;background:rgba(13,27,42,.55);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--cd);border-radius:24px 24px 0 0;width:100%;max-width:430px;max-height:92vh;overflow-y:auto;padding:20px 16px 40px;animation:su .28s cubic-bezier(.25,.46,.45,.94)}
+.sheet::-webkit-scrollbar{width:3px}
+.sheet::-webkit-scrollbar-thumb{background:var(--br)}
+@keyframes su{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.sheet-handle{width:36px;height:4px;background:var(--br);border-radius:2px;margin:0 auto 18px}
+.sheet-ttl{font-family:'Outfit',sans-serif;font-weight:800;font-size:20px;margin-bottom:16px}
+
+/* ── Step indicator ── */
+.steps{display:flex;align-items:center;gap:4px;margin-bottom:20px}
+.step-dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;transition:all .2s}
+.step-dot.done{background:var(--ok);color:#fff}
+.step-dot.active{background:var(--pr);color:#fff}
+.step-dot.idle{background:var(--br);color:var(--mu)}
+.step-label{font-size:10px;font-weight:600;transition:color .2s;white-space:nowrap}
+.step-line{flex:1;height:1.5px;background:var(--br);min-width:8px}
+
+/* ── Consent box ── */
+.consent-box{background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:var(--rr);padding:14px;margin-bottom:14px}
+.consent-box.locked{background:#F0FDF4;border-color:#86EFAC}
+.consent-ttl{font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+
+/* ── Accordion ── */
+.acc-hd{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:4px 0;user-select:none}
+.acc-hd:hover{opacity:.8}
+
+/* ── Tab bar ── */
+.tabbar{display:flex;background:var(--bg);border-radius:var(--rs);padding:3px;gap:3px;margin-bottom:14px;border:1px solid var(--br)}
+.tbt{flex:1;padding:7px;border:none;background:none;border-radius:9px;font-size:12px;font-weight:500;color:var(--mu);transition:all .18s}
+.tbt.on{background:var(--cd);color:var(--pr);font-weight:700;box-shadow:var(--sh)}
+
+/* ── Info row ── */
+.ir{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--br)}
+.ir:last-child{border-bottom:none}
+.ir-l{font-size:11.5px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.3px;flex-shrink:0;padding-right:10px}
+.ir-v{font-size:13px;font-weight:500;text-align:right;max-width:65%}
+
+/* ── Inventory item ── */
+.inv-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg);border-radius:var(--rs);margin-bottom:7px;border:1px solid var(--br)}
+
+/* ── WA action btn ── */
+.wa-row{display:flex;align-items:center;gap:12px;padding:13px 12px;background:var(--bg);border-radius:var(--rs);border:1px solid var(--br);cursor:pointer;transition:all .18s;margin-bottom:8px}
+.wa-row:hover{background:var(--pl);border-color:var(--pr)}
+.wa-ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.wa-msg{background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:var(--rs);padding:13px;font-size:13.5px;line-height:1.65;color:var(--tx);white-space:pre-wrap;word-break:break-word;margin:12px 0;outline:none}
+.wa-msg:focus{border-color:var(--pr)}
+
+/* ── Bill ── */
+.bill{background:#fff;border-radius:14px;border:1px solid var(--br);overflow:hidden;margin-bottom:14px}
+.bill-hd{background:linear-gradient(135deg,var(--pr),var(--sc));color:#fff;padding:20px 16px;text-align:center;position:relative;overflow:hidden}
+.bill-hd::before{content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;background:rgba(255,255,255,.08);border-radius:50%}
+.bill-hd-logo{font-size:30px;margin-bottom:6px}
+.bill-hd-name{font-family:'Outfit',sans-serif;font-weight:800;font-size:19px}
+.bill-hd-tag{font-size:11px;opacity:.8;margin-top:2px}
+.bill-hd-addr{font-size:10.5px;opacity:.72;margin-top:6px;line-height:1.6}
+.bill-bar{height:4px;background:linear-gradient(90deg,var(--pr),var(--sc))}
+.bill-body{padding:16px}
+.bill-inv-ttl{font-family:'Outfit',sans-serif;font-weight:700;font-size:12px;text-align:center;color:var(--pr);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px}
+.bill-sec{font-size:10.5px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;margin:12px 0 6px}
+.bill-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--br);font-size:12.5px}
+.bill-row:last-child{border:none}
+.bill-totals{background:var(--bg);border-radius:var(--rs);padding:12px;margin-top:12px;border:1px solid var(--br)}
+.bill-tr{display:flex;justify-content:space-between;padding:4px 0;font-size:12.5px}
+.bill-grand{display:flex;justify-content:space-between;padding:9px 0 3px;border-top:2px solid var(--pr);margin-top:6px;font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;color:var(--pr)}
+.bill-bal{display:flex;justify-content:space-between;padding:5px 0;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:var(--dn)}
+.bill-sign{display:flex;justify-content:space-between;margin-top:20px;padding-top:12px;border-top:1px solid var(--br)}
+.bill-sign-col{text-align:center;width:120px}
+.bill-sign-line{border-top:1px solid var(--br);padding-top:6px;font-size:10.5px;color:var(--mu)}
+.bill-ft{background:var(--bg);padding:12px 16px;text-align:center;font-size:10.5px;color:var(--mu);border-top:1px solid var(--br);line-height:1.6}
+
+/* ── Login ── */
+.login-screen{min-height:100%;background:linear-gradient(160deg,var(--pr) 0%,var(--sc) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;position:relative;overflow:hidden}
+.login-screen::before{content:'🦷';position:absolute;font-size:200px;opacity:.04;top:50%;left:50%;transform:translate(-50%,-55%)}
+.login-logo{width:80px;height:80px;background:rgba(255,255,255,.18);border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:14px;backdrop-filter:blur(10px);box-shadow:0 8px 32px rgba(0,0,0,.15)}
+.login-name{font-family:'Outfit',sans-serif;font-weight:900;font-size:28px;color:#fff;text-align:center;letter-spacing:-.3px}
+.login-sub{font-size:13px;color:rgba(255,255,255,.72);margin-top:5px;margin-bottom:32px}
+.login-card{background:#fff;border-radius:24px;padding:26px 22px;width:100%;max-width:340px;box-shadow:0 24px 80px rgba(0,0,0,.22)}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:var(--tx);color:#fff;padding:11px 22px;border-radius:50px;font-size:13px;font-weight:500;z-index:9999;animation:ti .28s ease;white-space:nowrap;max-width:90vw;box-shadow:0 4px 20px rgba(0,0,0,.25);pointer-events:none}
+@keyframes ti{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ── Empty state ── */
+.empty{text-align:center;padding:44px 20px;color:var(--mu)}
+.empty-em{font-size:46px;margin-bottom:10px}
+.empty p{font-size:13.5px}
+
+/* ── Sync banner ── */
+.sync-banner{border-radius:var(--rr);padding:16px;margin-bottom:12px;background:linear-gradient(135deg,var(--pr),var(--sc));color:#fff;box-shadow:0 4px 18px var(--pm)}
+.sync-banner h3{font-family:'Outfit',sans-serif;font-weight:700;font-size:15px}
+.sync-banner p{font-size:12px;opacity:.85;margin-top:3px;line-height:1.5}
+
+/* ── Divider ── */
+.div{height:1px;background:var(--br);margin:14px 0}
+
+/* ── Section header ── */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-ttl{font-family:'Outfit',sans-serif;font-weight:700;font-size:16px}
+
+/* ── Utilities ── */
+.fw{width:100%}
+.mt8{margin-top:8px}
+.mt12{margin-top:12px}
+.mb0{margin-bottom:0}
+.gap8{gap:8px}
+.flex{display:flex}
+.flex-c{display:flex;align-items:center}
+.text-mu{color:var(--mu)}
+.text-ok{color:var(--ok)}
+.text-dn{color:var(--dn)}
+.text-pr{color:var(--pr)}
+.fw7{font-weight:700}
+.fs12{font-size:12px}
+.fs11{font-size:11px}
+.mono{font-family:monospace}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+  BRAND CONFIG — Edit ONLY these values to rebrand
+═════════════════════════════════════════════ -->
+<script>
+const BRAND = {
+  name:       "LIGO Dental",
+  tagline:    "Patient Management System",
+  logo:       "🦷",
+  primary:    "#0077B6",
+  secondary:  "#00B4D8",
+  address:    "123, Dental Street, Karimnagar, Telangana - 505001",
+  phone:      "+91 98765 43210",
+  email:      "info@ligodental.com",
+  hospitalId: "ligo_dental_001",   // ← Change per hospital when white-labeling
+};
+
+// Apply brand colors to CSS
+document.documentElement.style.setProperty('--pr', BRAND.primary);
+document.documentElement.style.setProperty('--sc', BRAND.secondary);
+</script>
+<!-- ════════════════════════════════════════════ -->
+
+<div id="root">
+  <!-- Top Bar -->
+  <div id="topbar" style="display:none">
+    <div class="tb-brand">
+      <div class="tb-logo" id="tbLogo">🦷</div>
+      <div>
+        <div class="tb-name" id="tbName">LIGO Dental</div>
+        <div class="tb-page" id="tbPage">Dashboard</div>
+      </div>
+    </div>
+    <div class="tb-actions">
+      <button class="ib" id="syncIb" onclick="manualSync()" title="Sync now">
+        🔄<span class="dot" id="syncDot"></span>
+      </button>
+      <button class="ib" id="logoutIb" onclick="doLogout()">👤</button>
+    </div>
+  </div>
+
+  <!-- Sync Status Strip -->
+  <div id="syncStrip" class="hidden"></div>
+
+  <!-- Pages -->
+  <div id="pages" style="display:none"></div>
+
+  <!-- Bottom Nav -->
+  <nav id="bnav" style="display:none">
+    <button class="ni on" data-tab="home"><div class="ni-ic">🏠</div>Home</button>
+    <button class="ni" data-tab="patients"><div class="ni-ic">🧑‍⚕️</div>Patients</button>
+    <button class="ni" data-tab="admin"><div class="ni-ic">⚙️</div>Admin</button>
+    <button class="ni" data-tab="export"><div class="ni-ic">📊</div>Export</button>
+  </nav>
+
+  <!-- Login -->
+  <div id="loginWrap"></div>
+</div>
+
+<!-- Modal area -->
+<div id="mArea"></div>
+<!-- Toast area -->
+<div id="tArea"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  SUPABASE
+// ══════════════════════════════════════════════════════
+const SUPA_URL = "https://lhnbqotkdwkemubcrwve.supabase.co";
+const SUPA_KEY = "sb_publishable_Uc40pFFbeQSII0p79P5_ew_SUk-_APc";
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let S = {
+  user: null, tab: "home",
+  patients: [], cats: [], inv: [],
+  syncing: false, lastSync: null,
+  online: navigator.onLine,
+  usingDefaultPw: false   // true if admin hasn't changed default password yet
+};
+
+// ══════════════════════════════════════════════════════
+//  CRYPTO
+// ══════════════════════════════════════════════════════
+async function sha(pw) {
+  const d = new TextEncoder().encode(pw + "ligo_v3_salt");
+  const h = await crypto.subtle.digest("SHA-256", d);
+  return Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2,"0")).join("");
+}
+
+// ══════════════════════════════════════════════════════
+//  LOCAL DB (IndexedDB)
+// ══════════════════════════════════════════════════════
+const LDB = {
+  _db: null,
+  open() {
+    if (this._db) return Promise.resolve(this._db);
+    return new Promise((res, rej) => {
+      const r = indexedDB.open("LigoDentalFinal", 1);
+      r.onupgradeneeded = e => {
+        const db = e.target.result;
+        ["patients","categories","inventory"].forEach(s => {
+          if (!db.objectStoreNames.contains(s))
+            db.createObjectStore(s, { keyPath: "id" });
+        });
+        if (!db.objectStoreNames.contains("settings"))
+          db.createObjectStore("settings", { keyPath: "key" });
+      };
+      r.onsuccess = () => { this._db = r.result; res(r.result); };
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async getAll(s) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const t = db.transaction(s, "readonly");
+      const r = t.objectStore(s).getAll();
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async put(s, v) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const t = db.transaction(s, "readwrite");
+      const r = t.objectStore(s).put(v);
+      r.onsuccess = () => res();
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async del(s, id) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const t = db.transaction(s, "readwrite");
+      const r = t.objectStore(s).delete(id);
+      r.onsuccess = () => res();
+      r.onerror = () => rej(r.error);
+    });
+  },
+  async get(s, key) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const t = db.transaction(s, "readonly");
+      const r = t.objectStore(s).get(key);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+};
+
+// ══════════════════════════════════════════════════════
+//  DEFAULT SEED DATA
+// ══════════════════════════════════════════════════════
+const DEF_CATS = [
+  {id:"cat_tooth",   name:"Tooth Types", icon:"🦷"},
+  {id:"cat_proc",    name:"Procedures",  icon:"🔧"},
+  {id:"cat_medicine",name:"Medicines",   icon:"💊"},
+  {id:"cat_ointment",name:"Ointments",   icon:"🧴"},
+  {id:"cat_cap",     name:"Cap Types",   icon:"👑"},
+];
+const DEF_INV = [
+  {id:"i1", categoryId:"cat_tooth",    name:"Upper Right Molar"},
+  {id:"i2", categoryId:"cat_tooth",    name:"Upper Left Incisor"},
+  {id:"i3", categoryId:"cat_tooth",    name:"Lower Right Premolar"},
+  {id:"i4", categoryId:"cat_tooth",    name:"Lower Left Molar"},
+  {id:"i5", categoryId:"cat_tooth",    name:"Upper Right Canine"},
+  {id:"i6", categoryId:"cat_proc",     name:"Root Canal Treatment"},
+  {id:"i7", categoryId:"cat_proc",     name:"Teeth Whitening"},
+  {id:"i8", categoryId:"cat_proc",     name:"Scaling & Polishing"},
+  {id:"i9", categoryId:"cat_proc",     name:"Tooth Extraction"},
+  {id:"i10",categoryId:"cat_proc",     name:"Filling"},
+  {id:"i11",categoryId:"cat_proc",     name:"Crown Placement"},
+  {id:"i12",categoryId:"cat_medicine", name:"Amoxicillin 500mg"},
+  {id:"i13",categoryId:"cat_medicine", name:"Ibuprofen 400mg"},
+  {id:"i14",categoryId:"cat_medicine", name:"Metronidazole 400mg"},
+  {id:"i15",categoryId:"cat_medicine", name:"Paracetamol 500mg"},
+  {id:"i16",categoryId:"cat_ointment", name:"Lidocaine Gel 2%"},
+  {id:"i17",categoryId:"cat_ointment", name:"Chlorhexidine Gel"},
+  {id:"i18",categoryId:"cat_cap",      name:"Ceramic Crown"},
+  {id:"i19",categoryId:"cat_cap",      name:"Metal Crown"},
+  {id:"i20",categoryId:"cat_cap",      name:"Porcelain Fused Metal"},
+  {id:"i21",categoryId:"cat_cap",      name:"Zirconia Crown"},
+];
+const FMAP = {
+  cat_tooth:"toothTypes", cat_proc:"procedures",
+  cat_medicine:"medicines", cat_ointment:"ointments", cat_cap:"caps"
+};
+
+// ══════════════════════════════════════════════════════
+//  UTILITIES
+// ══════════════════════════════════════════════════════
+function ini(n){ return (n||"?").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase(); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function fmtMoney(v){ return "₹" + Number(v||0).toLocaleString("en-IN"); }
+function fmtDate(d){ if(!d)return""; try{ return new Date(d).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}); }catch{ return d; } }
+
+let _toastTimer;
+function toast(msg, dur=2800) {
+  const old = document.querySelector(".toast");
+  if(old) old.remove();
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  document.getElementById("tArea").appendChild(t);
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.remove(), dur);
+}
+
+function showModal(html){ document.getElementById("mArea").innerHTML = html; }
+function closeModal(){ document.getElementById("mArea").innerHTML = ""; }
+
+function setTab(tab){
+  S.tab = tab;
+  document.querySelectorAll(".ni").forEach(b => b.classList.toggle("on", b.dataset.tab===tab));
+  const titles = {home:"Dashboard", patients:"Patients", admin:"Admin Panel", export:"Sync & Export"};
+  document.getElementById("tbPage").textContent = titles[tab]||"";
+  render();
+}
+
+// ══════════════════════════════════════════════════════
+//  SYNC ENGINE
+// ══════════════════════════════════════════════════════
+function updateSyncUI(){
+  const strip = document.getElementById("syncStrip");
+  const dot   = document.getElementById("syncDot");
+  if(!strip || !dot || !S.user) return;
+
+  if(S.syncing){
+    strip.className = "pending";
+    strip.innerHTML = `<div class="spin"></div> Syncing with all devices...`;
+    dot.className = "dot warn";
+  } else if(!S.online){
+    strip.className = "offline";
+    strip.innerHTML = `📵 Offline — all data saved locally. Will sync when connected.`;
+    dot.className = "dot off";
+  } else if(S.lastSync){
+    strip.className = "ok";
+    strip.innerHTML = `✅ All devices synced · ${S.lastSync}`;
+    dot.className = "dot";
+  } else {
+    strip.className = "pending";
+    strip.innerHTML = `⚠️ Not synced yet — tap 🔄 to sync all 4 phones`;
+    dot.className = "dot warn";
+  }
+}
+
+async function syncNow() {
+  if(S.syncing || !S.online) return;
+  S.syncing = true; updateSyncUI();
+  try {
+    const [lPts, lCats, lInv] = await Promise.all([
+      LDB.getAll("patients"), LDB.getAll("categories"), LDB.getAll("inventory")
+    ]);
+
+    // Push patients
+    if(lPts.length) {
+      const rows = lPts.map(p => ({
+        id: p.id, hospital_id: BRAND.hospitalId,
+        name:p.name, age:p.age, gender:p.gender, phone:p.phone,
+        address:p.address, diagnosis:p.diagnosis,
+        tooth_types: p.toothTypes||[], procedures: p.procedures||[],
+        medicines: p.medicines||[], ointments: p.ointments||[], caps: p.caps||[],
+        total_amount:p.totalAmount, advance_paid:p.advancePaid, balance:p.balance,
+        next_visit:p.nextVisit, notes:p.notes, terms:p.terms,
+        consent_locked: p.consentLocked||false,
+        patient_password_hash: p.patientPasswordHash||"",
+        updated_at: new Date().toISOString()
+      }));
+      await sb.from("patients").upsert(rows, {onConflict:"id"});
+    }
+
+    // Push categories
+    if(lCats.length) {
+      const rows = lCats.map(c => ({id:c.id, hospital_id:BRAND.hospitalId, name:c.name, icon:c.icon}));
+      await sb.from("categories").upsert(rows, {onConflict:"id"});
+    }
+
+    // Push inventory
+    if(lInv.length) {
+      const rows = lInv.map(i => ({id:i.id, hospital_id:BRAND.hospitalId, category_id:i.categoryId, name:i.name}));
+      await sb.from("inventory").upsert(rows, {onConflict:"id"});
+    }
+
+    // Pull latest from Supabase
+    const [{data:pts}, {data:cats}, {data:inv}] = await Promise.all([
+      sb.from("patients").select("*").eq("hospital_id", BRAND.hospitalId),
+      sb.from("categories").select("*").eq("hospital_id", BRAND.hospitalId),
+      sb.from("inventory").select("*").eq("hospital_id", BRAND.hospitalId),
+    ]);
+
+    // Save to local
+    if(pts) for(const p of pts) await LDB.put("patients", {
+      id:p.id, name:p.name, age:p.age, gender:p.gender, phone:p.phone,
+      address:p.address, diagnosis:p.diagnosis,
+      toothTypes:p.tooth_types||[], procedures:p.procedures||[],
+      medicines:p.medicines||[], ointments:p.ointments||[], caps:p.caps||[],
+      totalAmount:p.total_amount, advancePaid:p.advance_paid, balance:p.balance,
+      nextVisit:p.next_visit, notes:p.notes, terms:p.terms,
+      consentLocked:p.consent_locked, patientPasswordHash:p.patient_password_hash,
+      createdAt:p.created_at
+    });
+    if(cats) for(const c of cats) await LDB.put("categories", {id:c.id, name:c.name, icon:c.icon});
+    if(inv)  for(const i of inv)  await LDB.put("inventory",  {id:i.id, categoryId:i.category_id, name:i.name});
+
+    await loadLocal();
+    S.lastSync = new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+    S._lastSyncTime = Date.now();
+    toast("✅ All 4 phones synced!");
+    if(S.tab) render();
+  } catch(e) {
+    console.error(e);
+    toast("⚠️ Sync failed — data saved locally");
+  }
+  S.syncing = false; updateSyncUI();
+}
+
+window.manualSync = async function(){
+  if(!S.online){ toast("📵 Connect to hotspot or internet first"); return; }
+  await syncNow();
+};
+
+async function loadLocal(){
+  const [p, c, i] = await Promise.all([
+    LDB.getAll("patients"), LDB.getAll("categories"), LDB.getAll("inventory")
+  ]);
+  S.patients = p;
+  S.cats = c.length ? c : DEF_CATS;
+  S.inv  = i.length ? i : DEF_INV;
+}
+
+// ══════════════════════════════════════════════════════
+//  RENDER DISPATCHER
+// ══════════════════════════════════════════════════════
+function render(){
+  const p = document.getElementById("pages");
+  if(!S.user){ renderLogin(); return; }
+  if(S.tab==="home")     renderHome(p);
+  else if(S.tab==="patients") renderPatients(p);
+  else if(S.tab==="admin")    renderAdmin(p);
+  else if(S.tab==="export")   renderExport(p);
+}
+
+// ══════════════════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════════════════
+function renderLogin(){
+  document.getElementById("topbar").style.display   = "none";
+  document.getElementById("syncStrip").style.display = "none";
+  document.getElementById("pages").style.display    = "none";
+  document.getElementById("bnav").style.display     = "none";
+  document.getElementById("loginWrap").style.display = "";
+  document.getElementById("loginWrap").innerHTML = `
+  <div class="login-screen">
+    <div class="login-logo">🦷</div>
+    <div class="login-name">${BRAND.name}</div>
+    <div class="login-sub">${BRAND.tagline}</div>
+    <div class="login-card">
+      <div class="tabbar">
+        <button class="tbt on" id="lt1" onclick="lTab(1)">Sign In</button>
+        <button class="tbt" id="lt2" onclick="lTab(2)">New Account</button>
+      </div>
+      <div id="lf1">
+        <div class="fg"><label class="fl">Username</label><input class="fi" id="lun" placeholder="e.g. dr.priya"/></div>
+        <div class="fg"><label class="fl">Password</label><input class="fi" id="lpw" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+        <button class="btn btn-pr btn-fw" onclick="doLogin()">Sign In →</button>
+        <p style="text-align:center;font-size:11px;color:#aaa;margin-top:12px">Default admin: <b>admin@ligo</b> / <b>admin123</b></p>
+      </div>
+      <div id="lf2" style="display:none">
+        <div class="fg"><label class="fl">Username</label><input class="fi" id="sun" placeholder="Choose a username"/></div>
+        <div class="fg"><label class="fl">Role</label><select class="fs" id="srl"><option value="staff">Staff / Doctor</option><option value="admin">Admin</option></select></div>
+        <div class="fg"><label class="fl">Password</label><input class="fi" id="spw" type="password" placeholder="Create password (min 4 chars)"/></div>
+        <div class="fg"><label class="fl">Confirm Password</label><input class="fi" id="spw2" type="password" placeholder="Repeat password"/></div>
+        <button class="btn btn-pr btn-fw" onclick="doSignup()">Create Account</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+window.lTab = n => {
+  document.getElementById("lt1").classList.toggle("on", n===1);
+  document.getElementById("lt2").classList.toggle("on", n===2);
+  document.getElementById("lf1").style.display = n===1 ? "" : "none";
+  document.getElementById("lf2").style.display = n===2 ? "" : "none";
+};
+
+window.doLogin = async () => {
+  const un = document.getElementById("lun")?.value?.trim();
+  const pw = document.getElementById("lpw")?.value;
+  if(!un||!pw){ toast("⚠️ Enter username & password"); return; }
+  const h = await sha(pw);
+  const stored = await LDB.get("settings","user_"+un);
+  if(!stored){
+    if(un==="admin@ligo" && pw==="admin123"){
+      const dh = await sha("admin123");
+      await LDB.put("settings",{key:"user_"+un, value:{username:un,hash:dh,role:"admin",displayName:"Admin",usingDefaultPw:true}});
+      S.usingDefaultPw = true;
+      await loginAs({username:un,role:"admin",displayName:"Admin",usingDefaultPw:true});
+    } else toast("❌ User not found. Create an account first.");
+  } else if(stored.value.hash===h) {
+    S.usingDefaultPw = stored.value.usingDefaultPw === true;
+    await loginAs(stored.value);
+  } else toast("❌ Wrong password");
+};
+
+window.doSignup = async () => {
+  const un  = document.getElementById("sun")?.value?.trim();
+  const pw  = document.getElementById("spw")?.value;
+  const pw2 = document.getElementById("spw2")?.value;
+  const rl  = document.getElementById("srl")?.value;
+  if(!un||!pw||!pw2){ toast("⚠️ Fill all fields"); return; }
+  if(pw!==pw2){ toast("❌ Passwords don't match"); return; }
+  if(pw.length<4){ toast("❌ Min 4 characters"); return; }
+  const exists = await LDB.get("settings","user_"+un);
+  if(exists){ toast("❌ Username already taken"); return; }
+  await LDB.put("settings",{key:"user_"+un, value:{username:un,hash:await sha(pw),role:rl,displayName:un}});
+  toast("✅ Account created! Please sign in."); lTab(1);
+};
+
+async function loginAs(user){
+  await LDB.put("settings",{key:"session",value:user});
+  S.user = user;
+  document.getElementById("loginWrap").style.display = "none";
+  document.getElementById("topbar").style.display    = "";
+  document.getElementById("syncStrip").style.display = "";
+  document.getElementById("pages").style.display     = "";
+  document.getElementById("bnav").style.display      = "";
+  document.getElementById("tbName").textContent = BRAND.name;
+  document.getElementById("tbLogo").textContent = BRAND.logo;
+  await loadLocal();
+  updateSyncUI(); render();
+  if(S.online) syncNow();
+}
+
+window.doLogout = async () => {
+  await LDB.del("settings","session");
+  S.user=null; S.tab="home";
+  document.querySelectorAll(".ni").forEach((b,i)=>b.classList.toggle("on",i===0));
+  render();
+};
+
+// ══════════════════════════════════════════════════════
+//  HOME
+// ══════════════════════════════════════════════════════
+function renderHome(p){
+  const today = new Date().toDateString();
+  const tod   = S.patients.filter(x=>new Date(x.createdAt).toDateString()===today);
+  const rev   = S.patients.reduce((s,x)=>s+Number(x.totalAmount||0),0);
+  const bal   = S.patients.reduce((s,x)=>s+Number(x.balance||0),0);
+  const cons  = S.patients.filter(x=>x.consentLocked).length;
+
+  p.innerHTML = `
+  ${S.usingDefaultPw ? `
+  <div style="background:#FEF3C7;border:1.5px solid #FDE68A;border-radius:var(--rr);padding:14px;margin-bottom:12px;display:flex;align-items:flex-start;gap:10px">
+    <span style="font-size:20px;flex-shrink:0">⚠️</span>
+    <div style="flex:1">
+      <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:#92400E;margin-bottom:4px">Default Password Active</div>
+      <div style="font-size:12px;color:#92400E;line-height:1.6">You are using the default admin password. Please change it immediately for security.</div>
+      <button class="btn mt8" style="background:#D97706;color:#fff;padding:7px 14px;font-size:12px;border-radius:9px" onclick="setTab('admin');setTimeout(()=>{document.querySelectorAll('.tbt')[1]?.click()},100)">
+        Change Password Now →
+      </button>
+    </div>
+  </div>` : ""}
+  <div class="hero-card">
+    <div style="font-size:12px;opacity:.8;position:relative">Welcome back,</div>
+    <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:22px;margin-top:4px;position:relative">
+      ${S.user?.displayName||S.user?.username} 👋
+    </div>
+    <div style="font-size:11px;opacity:.72;margin-top:4px;position:relative">
+      ${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"2-digit",month:"long",year:"numeric"})}
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-v">${S.patients.length}</div><div class="stat-l">Total Patients</div></div>
+    <div class="stat"><div class="stat-v">${tod.length}</div><div class="stat-l">Today's Visits</div></div>
+    <div class="stat"><div class="stat-v">${fmtMoney(rev).replace("₹","₹").replace(/(\d)(?=(\d\d)+\d$)/g,"$1,")}</div><div class="stat-l">Total Revenue</div></div>
+    <div class="stat"><div class="stat-v" style="color:var(--dn)">${fmtMoney(bal)}</div><div class="stat-l">Outstanding</div></div>
+  </div>
+
+  <div class="sec-hd">
+    <div class="sec-ttl">Today's Patients</div>
+    <span class="badge b-pr">${tod.length}</span>
+  </div>
+  ${tod.length===0
+    ? `<div class="empty"><div class="empty-em">📋</div><p>No patients added today yet.</p></div>`
+    : tod.slice(0,6).map(x=>`
+      <div class="pt-card" onclick="openPatient('${x.id}')">
+        <div class="av">${ini(x.name)}</div>
+        <div style="flex:1">
+          <div class="pt-name">${x.name}</div>
+          <div class="pt-meta">${x.phone||""} · ${x.diagnosis||"New Visit"}</div>
+        </div>
+        ${x.consentLocked ? `<span class="badge b-ok" style="font-size:10px">🔒 Signed</span>` : `<span class="badge b-warn" style="font-size:10px">Pending</span>`}
+      </div>`).join("")}
+
+  <div class="card" style="border-left:4px solid #25D366;margin-top:2px">
+    <div class="flex-c gap8">
+      <span style="font-size:22px">💬</span>
+      <div>
+        <div class="fw7 fs12" style="font-family:'Outfit',sans-serif">WhatsApp Ready</div>
+        <div class="fs11 text-mu mt8" style="margin-top:3px">Open any patient → Message, Reminder, or Bill via WhatsApp</div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="border-left:4px solid var(--pr)">
+    <div class="flex-c gap8">
+      <span style="font-size:22px">🔄</span>
+      <div>
+        <div class="fw7 fs12" style="font-family:'Outfit',sans-serif">Hotspot Sync</div>
+        <div class="fs11 text-mu" style="margin-top:3px">All 4 on same hotspot? Tap 🔄 top-right → all phones update instantly</div>
+      </div>
+      <button class="btn btn-pr btn-sm" style="flex-shrink:0;margin-left:auto" onclick="manualSync()">Sync</button>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+//  PATIENTS
+// ══════════════════════════════════════════════════════
+function renderPatients(p){
+  const q = (p.dataset.q||"").toLowerCase();
+  const fil = S.patients.filter(x =>
+    x.name?.toLowerCase().includes(q) ||
+    x.phone?.includes(q) ||
+    x.diagnosis?.toLowerCase().includes(q)
+  );
+  p.innerHTML = `
+  <div class="sec-hd">
+    <div class="sec-ttl">All Patients</div>
+    <button class="btn btn-pr btn-sm" onclick="openAddPatient()">+ New Patient</button>
+  </div>
+  <div class="search-wrap">
+    <span class="search-ic">🔍</span>
+    <input id="psearch" placeholder="Search by name, phone or diagnosis…" value="${p.dataset.q||""}" oninput="sPt(this.value)"/>
+  </div>
+  ${fil.length===0
+    ? `<div class="empty"><div class="empty-em">🦷</div><p>${q?"No patients found.":"No patients yet. Add your first patient!"}</p></div>`
+    : fil.map(x=>`
+      <div class="pt-card" onclick="openPatient('${x.id}')">
+        <div class="av">${ini(x.name)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="pt-name">${x.name}</div>
+          <div class="pt-meta">📱 ${x.phone||"—"} · ${x.age||"?"}y · ${x.gender||""}</div>
+          <div class="pt-meta">${x.diagnosis||"—"}${x.nextVisit?` · Next: ${fmtDate(x.nextVisit)}`:""}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0">
+          ${x.consentLocked ? `<span class="badge b-ok" style="font-size:10px">🔒</span>` : `<span class="badge b-warn" style="font-size:10px">⏳</span>`}
+          ${x.balance && Number(x.balance)>0 ? `<span class="badge b-dn" style="font-size:10px">₹${x.balance}</span>` : ""}
+        </div>
+      </div>`).join("")}`;
+}
+
+window.sPt = v => {
+  const p = document.getElementById("pages");
+  p.dataset.q = v; renderPatients(p);
+  setTimeout(()=>document.getElementById("psearch")?.focus(),10);
+};
+
+// ══════════════════════════════════════════════════════
+//  ADD PATIENT — 3-step wizard
+// ══════════════════════════════════════════════════════
+let DRAFT = {};
+window.openAddPatient = function(){
+  DRAFT = {
+    id:`P${uid()}`, name:"", age:"", gender:"Male",
+    phone:"", address:"", diagnosis:"",
+    toothTypes:[], procedures:[], medicines:[], ointments:[], caps:[],
+    totalAmount:"", advancePaid:"", balance:"",
+    notes:"", nextVisit:"",
+    terms:"I agree to the treatment plan, costs, and procedures discussed and confirmed above.",
+    consentLocked:false, patientPasswordHash:"",
+    createdAt:new Date().toISOString()
+  };
+  showStep(1);
+};
+
+function stepBar(s){
+  const names = ["Patient Info","Treatment","Consent"];
+  return `<div class="steps">
+    ${names.map((n,i)=>`
+      ${i>0?`<div class="step-line"></div>`:""}
+      <div class="step-dot ${s>i+1?"done":s===i+1?"active":"idle"}">${s>i+1?"✓":i+1}</div>
+      <span class="step-label" style="color:${s===i+1?"var(--pr)":"var(--mu)"}">${n}</span>
+    `).join("")}
+  </div>`;
+}
+
+function showStep(s){
+  let body = "";
+
+  if(s===1){
+    body = `
+      <div class="sheet-ttl">Patient Information</div>
+      <div class="fg"><label class="fl">Full Name *</label><input class="fi" placeholder="Patient's full name" value="${DRAFT.name}" oninput="DRAFT.name=this.value" id="s1n"/></div>
+      <div class="fi-row" style="grid-template-columns:1fr 1fr">
+        <div class="fg"><label class="fl">Age</label><input class="fi" type="number" placeholder="Years" value="${DRAFT.age}" oninput="DRAFT.age=this.value" min="1" max="120"/></div>
+        <div class="fg"><label class="fl">Gender</label><select class="fs" onchange="DRAFT.gender=this.value">
+          <option ${DRAFT.gender==="Male"?"selected":""}>Male</option>
+          <option ${DRAFT.gender==="Female"?"selected":""}>Female</option>
+          <option ${DRAFT.gender==="Other"?"selected":""}>Other</option>
+        </select></div>
+      </div>
+      <div class="fg"><label class="fl">WhatsApp Number *</label><input class="fi" type="tel" placeholder="+91 99999 99999" value="${DRAFT.phone}" oninput="DRAFT.phone=this.value"/></div>
+      <div class="fg"><label class="fl">Address</label><input class="fi" placeholder="Patient address" value="${DRAFT.address}" oninput="DRAFT.address=this.value"/></div>
+      <div class="fg"><label class="fl">Diagnosis / Chief Complaint</label><input class="fi" placeholder="e.g. Tooth decay, pain in lower molar" value="${DRAFT.diagnosis}" oninput="DRAFT.diagnosis=this.value"/></div>
+      <div class="flex gap8 mt12">
+        <button class="btn btn-gh btn-fw" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-pr btn-fw" onclick="step1Next()">Next →</button>
+      </div>`;
+  }
+  else if(s===2){
+    const chips = S.cats.map(cat=>{
+      const field = FMAP[cat.id];
+      const items = S.inv.filter(i=>i.categoryId===cat.id);
+      if(!field||!items.length) return "";
+      return `<div class="fg">
+        <label class="fl">${cat.icon} ${cat.name}</label>
+        <div class="chips">${items.map(item=>`
+          <div class="chip ${(DRAFT[field]||[]).includes(item.name)?"on":""}"
+            onclick="toggleDraft('${field}','${item.name.replace(/'/g,"\\'")}',this)">${item.name}</div>
+        `).join("")}</div>
+      </div>`;
+    }).join("");
+
+    body = `
+      <div class="sheet-ttl">Treatment Details</div>
+      ${chips}
+      <div class="fg">
+        <label class="fl">💰 Payment</label>
+        <div class="fi-row" style="grid-template-columns:1fr 1fr 1fr">
+          <div>
+            <div style="font-size:10px;color:var(--mu);margin-bottom:4px">TOTAL ₹</div>
+            <input class="fi" type="number" placeholder="0" value="${DRAFT.totalAmount}"
+              oninput="DRAFT.totalAmount=this.value;DRAFT.balance=String(Number(this.value)-Number(DRAFT.advancePaid||0));document.getElementById('fb').value=DRAFT.balance"/>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--mu);margin-bottom:4px">ADVANCE ₹</div>
+            <input class="fi" type="number" placeholder="0" value="${DRAFT.advancePaid}"
+              oninput="DRAFT.advancePaid=this.value;DRAFT.balance=String(Number(DRAFT.totalAmount||0)-Number(this.value));document.getElementById('fb').value=DRAFT.balance"/>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--mu);margin-bottom:4px">BALANCE ₹</div>
+            <input class="fi" id="fb" readonly value="${DRAFT.balance}" style="background:#f1f5f9"/>
+          </div>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">Next Visit Date</label><input class="fi" type="date" value="${DRAFT.nextVisit}" oninput="DRAFT.nextVisit=this.value"/></div>
+      <div class="fg"><label class="fl">Notes</label><textarea class="ft" oninput="DRAFT.notes=this.value" placeholder="Additional notes…">${DRAFT.notes}</textarea></div>
+      <div class="flex gap8 mt12">
+        <button class="btn btn-gh btn-fw" onclick="showStep(1)">← Back</button>
+        <button class="btn btn-pr btn-fw" onclick="showStep(3)">Next →</button>
+      </div>`;
+  }
+  else if(s===3){
+    const sumParts = [
+      DRAFT.toothTypes?.length ? `🦷 ${DRAFT.toothTypes.join(", ")}` : "",
+      DRAFT.procedures?.length ? `🔧 ${DRAFT.procedures.join(", ")}` : "",
+      DRAFT.medicines?.length  ? `💊 ${DRAFT.medicines.join(", ")}`  : "",
+      DRAFT.totalAmount ? `💰 Total: ₹${DRAFT.totalAmount} | Advance: ₹${DRAFT.advancePaid||0} | Balance: ₹${DRAFT.balance}` : ""
+    ].filter(Boolean).join("<br>");
+
+    body = `
+      <div class="sheet-ttl">Patient Consent</div>
+      <div class="consent-box">
+        <div class="consent-ttl">📋 Treatment Agreement</div>
+        <div class="fg"><label class="fl">Terms Text (editable)</label>
+          <textarea class="ft" rows="3" oninput="DRAFT.terms=this.value">${DRAFT.terms}</textarea></div>
+        ${sumParts ? `<div style="font-size:12px;color:var(--mu);line-height:1.7">${sumParts}</div>` : ""}
+      </div>
+      <div style="background:var(--pl);border-radius:var(--rr);padding:16px;margin-bottom:14px;border:1.5px solid var(--pr) ">
+        <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;margin-bottom:6px;color:var(--pr)">
+          🔐 Patient Creates Password
+        </div>
+        <p style="font-size:12px;color:var(--mu);margin-bottom:12px;line-height:1.6">
+          The patient personally creates a password right here on this screen. This locks the agreed terms permanently.
+          <strong>The team cannot edit the consent after this step.</strong>
+        </p>
+        <div class="fg"><label class="fl">Patient enters new password</label>
+          <input class="fi" id="pp1" type="password" placeholder="Patient types here (min 4 chars)"/></div>
+        <div class="fg mb0"><label class="fl">Confirm password</label>
+          <input class="fi" id="pp2" type="password" placeholder="Patient confirms"/></div>
+      </div>
+      <div class="flex gap8">
+        <button class="btn btn-gh btn-fw" onclick="showStep(2)">← Back</button>
+        <button class="btn btn-ok btn-fw" onclick="doConsent()">🔒 Lock & Save</button>
+      </div>
+      <button class="btn btn-gh btn-fw mt8" onclick="saveDraft(false,'')">Save Without Consent</button>`;
+  }
+
+  showModal(`<div class="ov" onclick="if(event.target===this)closeModal()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      ${stepBar(s)}
+      ${body}
+    </div>
+  </div>`);
+}
+
+window.step1Next = () => {
+  if(!DRAFT.name.trim()){ toast("⚠️ Patient name is required"); return; }
+  if(!DRAFT.phone.trim()){ toast("⚠️ WhatsApp number is required"); return; }
+  showStep(2);
+};
+window.toggleDraft = (field,name,el) => {
+  if(!DRAFT[field]) DRAFT[field]=[];
+  const i = DRAFT[field].indexOf(name);
+  if(i>=0){ DRAFT[field].splice(i,1); el.classList.remove("on"); }
+  else    { DRAFT[field].push(name);  el.classList.add("on"); }
+};
+window.doConsent = async () => {
+  const p1 = document.getElementById("pp1")?.value;
+  const p2 = document.getElementById("pp2")?.value;
+  if(!p1||p1.length<4){ toast("⚠️ Min 4 characters for patient password"); return; }
+  if(p1!==p2){ toast("❌ Passwords don't match"); return; }
+  await saveDraft(true, await sha(p1));
+};
+async function saveDraft(locked, hash){
+  const d = {...DRAFT, consentLocked:locked, patientPasswordHash:hash};
+  await LDB.put("patients", d);
+  await loadLocal(); closeModal();
+  renderPatients(document.getElementById("pages"));
+  toast("✅ Patient case saved!");
+  if(S.online) syncNow();
+}
+
+// ══════════════════════════════════════════════════════
+//  PATIENT DETAIL
+// ══════════════════════════════════════════════════════
+window.openPatient = function(id){
+  const pt = S.patients.find(x=>x.id===id);
+  if(!pt) return;
+  let unlocked = !pt.consentLocked;
+
+  function mk(tab="info"){
+    const tabs = ["info","treatment","consent"].map(t =>
+      `<button class="tbt ${tab===t?"on":""}" onclick="ptTab('${id}','${t}')">${t.charAt(0).toUpperCase()+t.slice(1)}</button>`
+    ).join("");
+
+    let body = "";
+
+    if(tab==="info"){
+      body = `
+        ${["phone","address","diagnosis"].map(k=>pt[k]?`
+          <div class="ir">
+            <span class="ir-l">${k.charAt(0).toUpperCase()+k.slice(1)}</span>
+            <span class="ir-v">${pt[k]}</span>
+          </div>`:""
+        ).join("")}
+        <div class="ir"><span class="ir-l">Registered</span><span class="ir-v">${fmtDate(pt.createdAt)}</span></div>
+        <div class="div"></div>
+        <div class="fg"><label class="fl">Next Visit Date</label><input class="fi" id="eNV" type="date" value="${pt.nextVisit||""}"/></div>
+        <div class="fg"><label class="fl">Notes</label><textarea class="ft" id="eNT">${pt.notes||""}</textarea></div>
+        <div class="flex gap8">
+          <button class="btn btn-pr btn-fw" onclick="updatePt('${id}')">Save Changes</button>
+          <button class="btn btn-dn btn-sm" onclick="confirmDel('${id}')">🗑️</button>
+        </div>
+        <div id="delConf"></div>`;
+    }
+    else if(tab==="treatment"){
+      const sec = (lbl,items) => items?.length ? `
+        <div style="margin-bottom:12px">
+          <div style="font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">${lbl}</div>
+          <div class="chips">${items.map(x=>`<div class="chip on" style="cursor:default">${x}</div>`).join("")}</div>
+        </div>` : "";
+      body = `
+        ${sec("🦷 Tooth Types",pt.toothTypes)}
+        ${sec("🔧 Procedures",pt.procedures)}
+        ${sec("💊 Medicines",pt.medicines)}
+        ${sec("🧴 Ointments",pt.ointments)}
+        ${sec("👑 Caps",pt.caps)}
+        <div class="div"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">
+          <div class="stat" style="padding:12px">
+            <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:16px">${fmtMoney(pt.totalAmount)}</div>
+            <div class="stat-l">Total</div>
+          </div>
+          <div class="stat" style="padding:12px">
+            <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:16px;color:var(--ok)">${fmtMoney(pt.advancePaid)}</div>
+            <div class="stat-l">Paid</div>
+          </div>
+          <div class="stat" style="padding:12px">
+            <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:16px;color:var(--dn)">${fmtMoney(pt.balance)}</div>
+            <div class="stat-l">Balance</div>
+          </div>
+        </div>`;
+    }
+    else{
+      body = pt.consentLocked ? `
+        <div class="consent-box locked">
+          <div class="consent-ttl">✅ Patient Consent Locked</div>
+          <p style="font-size:13px;line-height:1.6">${pt.terms||""}</p>
+        </div>
+        ${!unlocked ? `
+          <div style="background:var(--pl);border-radius:var(--rr);padding:14px;border:1.5px solid var(--pr)">
+            <p style="font-size:13px;font-weight:600;color:var(--pr);margin-bottom:10px">🔐 Enter patient password to verify consent</p>
+            <input class="fi" id="vpass" type="password" placeholder="Patient's password"/>
+            <button class="btn btn-pr btn-fw mt8" onclick="verifyConsent('${id}')">Verify</button>
+          </div>` :
+          `<div style="background:#F0FDF4;border-radius:var(--rr);padding:14px;border:1.5px solid #86EFAC">
+            <p style="font-size:13px;color:var(--ok);font-weight:600">🔓 Verified — consent is authentic and locked by patient signature.</p>
+          </div>`}` :
+        `<div class="consent-box">
+          <div class="consent-ttl">⚠️ No Consent Yet</div>
+          <p style="font-size:13px">Patient has not yet signed consent for this case.</p>
+        </div>`;
+    }
+
+    showModal(`<div class="ov" onclick="if(event.target===this)closeModal()">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="flex-c gap8" style="margin-bottom:14px">
+          <div class="av" style="width:50px;height:50px;font-size:18px">${ini(pt.name)}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:18px">${pt.name}</div>
+            <div style="font-size:11px;color:var(--mu)">${pt.id} · ${pt.age||"?"}y · ${pt.gender||""}</div>
+          </div>
+          ${pt.consentLocked ? `<span class="badge b-ok" style="font-size:10px">🔒 Signed</span>` : `<span class="badge b-warn" style="font-size:10px">⏳ Pending</span>`}
+        </div>
+
+        <!-- WhatsApp Actions -->
+        <div style="background:var(--bg);border-radius:var(--rr);padding:12px;margin-bottom:14px;border:1px solid var(--br)">
+          <div style="font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">WhatsApp Actions</div>
+          <div class="wa-row" onclick="showWa('${id}','message')">
+            <div class="wa-ic" style="background:#25D36618">💬</div>
+            <div><div style="font-weight:600;font-size:13px">Message</div><div style="font-size:11px;color:var(--mu)">Send a custom message to patient</div></div>
+            <span style="margin-left:auto;color:var(--mu);font-size:18px">›</span>
+          </div>
+          <div class="wa-row" onclick="showWa('${id}','reminder')">
+            <div class="wa-ic" style="background:#FEF3C718">🔔</div>
+            <div><div style="font-weight:600;font-size:13px">Appointment Reminder</div><div style="font-size:11px;color:var(--mu)">Remind patient of next visit date</div></div>
+            <span style="margin-left:auto;color:var(--mu);font-size:18px">›</span>
+          </div>
+          <div class="wa-row" onclick="showWa('${id}','bill')" style="margin-bottom:0">
+            <div class="wa-ic" style="background:#EBF8FF18">🧾</div>
+            <div><div style="font-weight:600;font-size:13px">Send Bill</div><div style="font-size:11px;color:var(--mu)">Full invoice with hospital letterhead</div></div>
+            <span style="margin-left:auto;color:var(--mu);font-size:18px">›</span>
+          </div>
+        </div>
+
+        <div class="tabbar">${tabs}</div>
+        ${body}
+      </div>
+    </div>`);
+  }
+
+  window.ptTab = (pid,t) => {
+    const p2 = S.patients.find(x=>x.id===pid);
+    if(p2){ if(t!=="consent") unlocked=!p2.consentLocked; mk(t); }
+  };
+  window.updatePt = async pid => {
+    const nv=document.getElementById("eNV")?.value;
+    const nn=document.getElementById("eNT")?.value;
+    const p2=S.patients.find(x=>x.id===pid); if(!p2)return;
+    await LDB.put("patients",{...p2,nextVisit:nv,notes:nn});
+    await loadLocal(); toast("✅ Case updated!"); mk("info");
+    if(S.online) syncNow();
+  };
+  window.confirmDel = pid => {
+    const dc=document.getElementById("delConf");
+    if(dc) dc.innerHTML=`
+      <div style="margin-top:12px;background:#FEF2F2;border-radius:var(--rs);padding:13px;border:1px solid #FECACA">
+        <p style="font-size:13px;margin-bottom:10px;font-weight:600">⚠️ Delete this patient case permanently?</p>
+        <div class="flex gap8">
+          <button class="btn btn-dn btn-sm" onclick="delPt('${pid}')">Yes, Delete</button>
+          <button class="btn btn-gh btn-sm" onclick="document.getElementById('delConf').innerHTML=''">Cancel</button>
+        </div>
+      </div>`;
+  };
+  window.delPt = async pid => {
+    await LDB.del("patients",pid);
+    try{ await sb.from("patients").delete().eq("id",pid); }catch{}
+    await loadLocal(); closeModal();
+    renderPatients(document.getElementById("pages"));
+    toast("🗑️ Case deleted");
+  };
+  window.verifyConsent = async pid => {
+    const p2=S.patients.find(x=>x.id===pid); if(!p2)return;
+    const h=await sha(document.getElementById("vpass")?.value||"");
+    if(h===p2.patientPasswordHash){ unlocked=true; toast("🔓 Consent verified!"); mk("consent"); }
+    else toast("❌ Wrong patient password");
+  };
+
+  mk("info");
+};
+
+// ══════════════════════════════════════════════════════
+//  WHATSAPP ACTIONS
+// ══════════════════════════════════════════════════════
+window.showWa = function(pid, type){
+  const pt = S.patients.find(x=>x.id===pid); if(!pt) return;
+  const phone = pt.phone?.replace(/[^0-9]/g,"");
+
+  if(type==="bill"){ showBill(pid); return; }
+
+  let title="", icon="", msg="";
+  if(type==="message"){
+    title="Send Message"; icon="💬";
+    msg=`Hello ${pt.name},\n\nThis is ${BRAND.name}. We hope you are doing well.\n\nPlease feel free to reach out if you have any concerns or questions about your treatment.\n\n${BRAND.name}\n📞 ${BRAND.phone}\n📍 ${BRAND.address}`;
+  } else if(type==="reminder"){
+    title="Appointment Reminder"; icon="🔔";
+    msg=`Dear ${pt.name},\n\nThis is a friendly reminder from *${BRAND.name}* about your upcoming dental appointment${pt.nextVisit ? ` on *${fmtDate(pt.nextVisit)}*` : ""}.\n\n⏰ Please arrive 10 minutes early.\n🦷 Bring any previous dental records if available.\n\nTo reschedule, please call us.\n\n📞 ${BRAND.phone}\n📍 ${BRAND.address}\n\nThank you! — ${BRAND.name}`;
+  }
+
+  showModal(`<div class="ov" onclick="if(event.target===this)closeModal()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="flex-c gap8" style="margin-bottom:16px">
+        <div style="width:42px;height:42px;border-radius:50%;background:#25D36620;display:flex;align-items:center;justify-content:center;font-size:20px">${icon}</div>
+        <div>
+          <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:17px">${title}</div>
+          <div style="font-size:12px;color:var(--mu)">To: ${pt.name} · ${pt.phone}</div>
+        </div>
+      </div>
+      <div style="font-size:10.5px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Message Preview (tap to edit)</div>
+      <div class="wa-msg" id="waPrev" contenteditable="true">${msg}</div>
+      <div class="flex gap8">
+        <button class="btn btn-wa btn-fw" onclick="waOpen('${phone}')">
+          <span style="font-size:16px">💬</span> Open in WhatsApp
+        </button>
+        <button class="btn btn-gh btn-sm" onclick="waCopy()">📋</button>
+      </div>
+      <p style="font-size:11px;color:var(--mu);margin-top:10px;text-align:center">
+        Tap "Open in WhatsApp" — message is copied to clipboard automatically. Just paste and send.
+      </p>
+      <button class="btn btn-gh btn-fw mt8" onclick="closeModal()">Close</button>
+    </div>
+  </div>`);
+};
+
+window.waCopy = async () => {
+  const t = document.getElementById("waPrev")?.innerText||"";
+  try{ await navigator.clipboard.writeText(t); toast("✅ Message copied!"); }
+  catch{ toast("⚠️ Select text and copy manually"); }
+};
+window.waOpen = async phone => {
+  const t = document.getElementById("waPrev")?.innerText||"";
+  try{ await navigator.clipboard.writeText(t); }catch{}
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(t)}`,"_blank");
+  toast("✅ Copied! Paste in WhatsApp and send.");
+};
+
+// ══════════════════════════════════════════════════════
+//  BILL
+// ══════════════════════════════════════════════════════
+window.showBill = function(pid){
+  const pt = S.patients.find(x=>x.id===pid); if(!pt) return;
+  const phone  = pt.phone?.replace(/[^0-9]/g,"");
+  const date   = new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"});
+  const billNo = "BILL-" + pt.id.slice(-5).toUpperCase() + "-" + Date.now().toString().slice(-4);
+
+  const sec = (lbl,items) => items?.length ? `<div class="bill-sec">${lbl}</div>${items.map(x=>`<div class="bill-row"><span>${x}</span><span style="color:var(--mu)">—</span></div>`).join("")}` : "";
+
+  const waMsg =
+`*${BRAND.name}*
+📋 Patient Invoice
+Bill No: ${billNo}
+Date: ${date}
+
+👤 *Patient Details*
+Name: ${pt.name}
+Age: ${pt.age||"—"} | Gender: ${pt.gender||"—"}
+Phone: ${pt.phone||"—"}
+Address: ${pt.address||"—"}
+
+🦷 *Treatment*
+Diagnosis: ${pt.diagnosis||"—"}
+${pt.procedures?.length?`Procedures: ${pt.procedures.join(", ")}\n`:""}${pt.toothTypes?.length?`Tooth Types: ${pt.toothTypes.join(", ")}\n`:""}${pt.caps?.length?`Caps/Crowns: ${pt.caps.join(", ")}\n`:""}${pt.medicines?.length?`Medicines: ${pt.medicines.join(", ")}\n`:""}
+💰 *Payment Summary*
+Total Amount:   ₹${Number(pt.totalAmount||0).toLocaleString("en-IN")}
+Advance Paid:   ₹${Number(pt.advancePaid||0).toLocaleString("en-IN")}
+Balance Due:    ₹${Number(pt.balance||0).toLocaleString("en-IN")}
+${pt.nextVisit?`\n📅 Next Visit: ${fmtDate(pt.nextVisit)}`:""}
+${pt.consentLocked?"✅ Patient has signed consent for this treatment.\n":""}
+${BRAND.name}
+📞 ${BRAND.phone}
+📍 ${BRAND.address}
+✉️ ${BRAND.email}
+
+Thank you for choosing ${BRAND.name}!`;
+
+  showModal(`<div class="ov" onclick="if(event.target===this)closeModal()">
+    <div class="sheet" style="max-height:92vh">
+      <div class="sheet-handle"></div>
+      <div class="flex-c" style="justify-content:space-between;margin-bottom:14px">
+        <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:18px">🧾 Patient Bill</div>
+        <button class="btn btn-gh btn-sm" onclick="closeModal()">✕ Close</button>
+      </div>
+
+      <div class="bill">
+        <div class="bill-hd">
+          <div class="bill-hd-logo" style="position:relative">🦷</div>
+          <div class="bill-hd-name">${BRAND.name}</div>
+          <div class="bill-hd-tag">${BRAND.tagline}</div>
+          <div class="bill-hd-addr">
+            📍 ${BRAND.address}<br>
+            📞 ${BRAND.phone} &nbsp;|&nbsp; ✉️ ${BRAND.email}
+          </div>
+        </div>
+        <div class="bill-bar"></div>
+        <div class="bill-body">
+          <div class="bill-inv-ttl">— Patient Invoice —</div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+            <div style="background:var(--bg);border-radius:var(--rs);padding:11px;border:1px solid var(--br)">
+              <div style="font-size:10px;color:var(--mu);font-weight:700;text-transform:uppercase;margin-bottom:5px">Patient</div>
+              <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:14px">${pt.name}</div>
+              <div style="font-size:11px;color:var(--mu);margin-top:2px">${pt.age||"—"}y · ${pt.gender||"—"}</div>
+              <div style="font-size:11px;color:var(--mu);margin-top:2px">📱 ${pt.phone||"—"}</div>
+              ${pt.address?`<div style="font-size:11px;color:var(--mu);margin-top:2px">${pt.address}</div>`:""}
+            </div>
+            <div style="background:var(--bg);border-radius:var(--rs);padding:11px;border:1px solid var(--br)">
+              <div style="font-size:10px;color:var(--mu);font-weight:700;text-transform:uppercase;margin-bottom:5px">Bill Details</div>
+              <div style="font-size:11.5px;font-weight:600">${billNo}</div>
+              <div style="font-size:11px;color:var(--mu);margin-top:3px">📅 ${date}</div>
+              ${pt.nextVisit?`<div style="font-size:11px;color:var(--pr);margin-top:4px;font-weight:600">Next: ${fmtDate(pt.nextVisit)}</div>`:""}
+            </div>
+          </div>
+
+          ${pt.diagnosis?`<div class="bill-sec">Diagnosis</div><div class="bill-row"><span>${pt.diagnosis}</span></div>`:""}
+          ${sec("Procedures 🔧",pt.procedures)}
+          ${sec("Tooth Details 🦷",pt.toothTypes)}
+          ${sec("Caps / Crowns 👑",pt.caps)}
+          ${sec("Medicines 💊",pt.medicines)}
+          ${sec("Ointments 🧴",pt.ointments)}
+          ${pt.notes?`<div class="bill-sec">Doctor's Notes</div><div class="bill-row"><span style="font-size:12px;line-height:1.5">${pt.notes}</span></div>`:""}
+
+          <div class="bill-totals">
+            <div class="bill-tr"><span style="color:var(--mu)">Treatment Amount</span><span style="font-weight:600">${fmtMoney(pt.totalAmount)}</span></div>
+            <div class="bill-tr"><span style="color:var(--mu)">Advance Paid</span><span style="font-weight:600;color:var(--ok)">${fmtMoney(pt.advancePaid)}</span></div>
+            <div class="bill-grand"><span>Total Amount</span><span>${fmtMoney(pt.totalAmount)}</span></div>
+            <div class="bill-bal"><span>Balance Due</span><span>${fmtMoney(pt.balance)}</span></div>
+          </div>
+
+          ${pt.consentLocked?`
+            <div style="margin-top:12px;background:#F0FDF4;border:1px solid #86EFAC;border-radius:var(--rs);padding:10px;font-size:12px;color:var(--ok);font-weight:500">
+              ✅ Patient has signed consent for this treatment plan.
+            </div>`:""}
+
+          <div class="bill-sign">
+            <div class="bill-sign-col"><div class="bill-sign-line">Patient Signature</div></div>
+            <div class="bill-sign-col"><div class="bill-sign-line">Doctor Signature</div></div>
+          </div>
+        </div>
+        <div class="bill-ft">
+          ${BRAND.name} · ${BRAND.address}<br>
+          This is a computer-generated bill. Thank you for choosing us! 🦷
+        </div>
+      </div>
+
+      <div class="flex gap8">
+        <button class="btn btn-wa btn-fw" onclick="sendBill('${encodeURIComponent(waMsg)}','${phone}')">
+          <span style="font-size:16px">💬</span> Send via WhatsApp
+        </button>
+        <button class="btn btn-gh btn-sm" onclick="copyBill('${encodeURIComponent(waMsg)}')">📋</button>
+      </div>
+      <p style="font-size:11px;color:var(--mu);margin-top:8px;text-align:center">
+        Tap "Send via WhatsApp" — bill summary is copied and WhatsApp opens. Paste and send.
+      </p>
+    </div>
+  </div>`);
+};
+
+window.sendBill = async (enc,phone) => {
+  const msg = decodeURIComponent(enc);
+  try{ await navigator.clipboard.writeText(msg); }catch{}
+  window.open(`https://wa.me/${phone}?text=${enc}`,"_blank");
+  toast("✅ Bill copied! Paste in WhatsApp.");
+};
+window.copyBill = async enc => {
+  try{ await navigator.clipboard.writeText(decodeURIComponent(enc)); toast("✅ Bill copied!"); }
+  catch{ toast("⚠️ Copy manually"); }
+};
+
+// ══════════════════════════════════════════════════════
+//  ADMIN
+// ══════════════════════════════════════════════════════
+function renderAdmin(p){
+  let at = p.dataset.at||"inventory";
+  let selCat = p.dataset.sc||null;
+
+  function mk(){
+    const tabBar = `<div class="tabbar">
+      <button class="tbt ${at==="inventory"?"on":""}" onclick="aT('inventory')">Inventory</button>
+      <button class="tbt ${at==="account"?"on":""}" onclick="aT('account')">Account</button>
+    </div>`;
+
+    let body = "";
+
+    if(at==="inventory"){
+      const cats = S.cats.map(cat=>{
+        const items = S.inv.filter(i=>i.categoryId===cat.id);
+        const open  = selCat===cat.id;
+        return `<div class="card" style="margin-bottom:10px">
+          <div class="acc-hd" onclick="tCat('${cat.id}')">
+            <div class="flex-c gap8">
+              <span style="font-size:20px">${cat.icon}</span>
+              <div>
+                <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:14px">${cat.name}</div>
+                <div style="font-size:11px;color:var(--mu)">${items.length} items</div>
+              </div>
+            </div>
+            <span style="color:var(--mu);font-size:17px">${open?"▲":"▼"}</span>
+          </div>
+          ${open?`
+          <div style="margin-top:12px">
+            ${items.length===0?`<p style="font-size:12.5px;color:var(--mu);padding:6px 0">No items yet. Add below.</p>`
+              :items.map(i=>`<div class="inv-item">
+                <span style="font-size:13px">${i.name}</span>
+                <button class="btn btn-dn btn-sm" onclick="dItem('${i.id}')">✕</button>
+              </div>`).join("")}
+            <div class="flex gap8 mt8">
+              <input class="fi" id="ni_${cat.id}" placeholder="Add new item…" style="flex:1"/>
+              <button class="btn btn-pr btn-sm" onclick="aItem('${cat.id}')">Add</button>
+            </div>
+            <button class="btn btn-dn btn-sm mt8" style="width:100%" onclick="dCat('${cat.id}')">🗑️ Delete Category</button>
+          </div>`:""
+          }
+        </div>`;
+      }).join("");
+
+      body = `
+        <div class="card">
+          <div class="card-ttl" style="margin-bottom:12px">➕ Add New Category</div>
+          <div class="flex gap8">
+            <input class="fi" id="nci" placeholder="Emoji" style="width:52px;text-align:center;padding:10px 6px"/>
+            <input class="fi" id="ncn" placeholder="Category name…" style="flex:1"/>
+            <button class="btn btn-pr btn-sm" onclick="aCat()">Add</button>
+          </div>
+        </div>
+        ${cats}`;
+    } else {
+      body = `
+        ${S.usingDefaultPw ? `
+        <div style="background:#FEF3C7;border:1.5px solid #FDE68A;border-radius:var(--rr);padding:14px;margin-bottom:12px;display:flex;align-items:flex-start;gap:10px">
+          <span style="font-size:20px;flex-shrink:0">⚠️</span>
+          <div>
+            <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:#92400E;margin-bottom:3px">Default Password Active!</div>
+            <div style="font-size:12px;color:#92400E;line-height:1.6">You are still using <strong>admin123</strong>. Change it now using the form below. This banner will disappear once changed.</div>
+          </div>
+        </div>` : ""}
+        <div class="card" style="text-align:center;padding:20px">
+          <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--pr),var(--sc));margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Outfit',sans-serif;font-weight:800;font-size:24px">${S.user?.displayName?.[0]?.toUpperCase()||"A"}</div>
+          <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:18px">${S.user?.displayName||S.user?.username}</div>
+          <div style="font-size:12px;color:var(--mu);margin-top:2px">${S.user?.username}</div>
+          <span class="badge b-pr mt8">${S.user?.role}</span>
+        </div>
+        <div class="card">
+          <div class="card-ttl" style="margin-bottom:14px">🔐 Change Password</div>
+          <div class="fg"><label class="fl">Current Password</label><input class="fi" id="opw" type="password" placeholder="••••••••"/></div>
+          <div class="fg"><label class="fl">New Password</label><input class="fi" id="npw" type="password" placeholder="New password (min 4 chars)"/></div>
+          <div class="fg"><label class="fl">Confirm New Password</label><input class="fi" id="cpw" type="password" placeholder="Repeat new password"/></div>
+          <button class="btn btn-pr btn-fw" onclick="cPw()">Update Password</button>
+        </div>
+        <div class="card" style="border-left:4px solid var(--pr)">
+          <div style="font-family:'Outfit',sans-serif;font-weight:700;margin-bottom:6px">🎨 White Label Config</div>
+          <p style="font-size:12.5px;color:var(--mu);line-height:1.6">Change <strong>4 values</strong> at the top of the HTML file to fully rebrand for any hospital:</p>
+          <div style="margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:var(--rs);font-size:11.5px;font-family:monospace;color:var(--tx);line-height:2;border:1px solid var(--br)">
+            name: "<strong>${BRAND.name}</strong>"<br>
+            primary: "<strong>${BRAND.primary}</strong>"<br>
+            secondary: "<strong>${BRAND.secondary}</strong>"<br>
+            hospitalId: "<strong>${BRAND.hospitalId}</strong>"
+          </div>
+        </div>`;
+    }
+
+    p.innerHTML = tabBar + body;
+  }
+
+  window.aT = t => { p.dataset.at=t; at=t; mk(); };
+  window.tCat = id => { p.dataset.sc = selCat===id?"":id; selCat=p.dataset.sc; mk(); };
+  window.aCat = async () => {
+    const ic=document.getElementById("nci")?.value?.trim()||"📦";
+    const nm=document.getElementById("ncn")?.value?.trim();
+    if(!nm){ toast("⚠️ Enter category name"); return; }
+    await LDB.put("categories",{id:"cat_"+uid(),name:nm,icon:ic});
+    await loadLocal(); toast("✅ Category added"); mk();
+    if(S.online) syncNow();
+  };
+  window.dCat = async catId => {
+    if(!confirm("Delete this category and all its items?")) return;
+    await LDB.del("categories",catId);
+    for(const i of S.inv.filter(x=>x.categoryId===catId)) await LDB.del("inventory",i.id);
+    await loadLocal(); p.dataset.sc=""; selCat=""; toast("🗑️ Category deleted"); mk();
+    if(S.online) syncNow();
+  };
+  window.aItem = async catId => {
+    const nm=document.getElementById("ni_"+catId)?.value?.trim();
+    if(!nm){ toast("⚠️ Enter item name"); return; }
+    await LDB.put("inventory",{id:"item_"+uid(),categoryId:catId,name:nm});
+    await loadLocal(); toast("✅ Item added"); mk();
+    if(S.online) syncNow();
+  };
+  window.dItem = async itemId => {
+    await LDB.del("inventory",itemId);
+    await loadLocal(); toast("🗑️ Removed"); mk();
+    if(S.online) syncNow();
+  };
+  window.cPw = async () => {
+    const op=document.getElementById("opw")?.value;
+    const np=document.getElementById("npw")?.value;
+    const cp=document.getElementById("cpw")?.value;
+    if(!op||!np||!cp){ toast("⚠️ Fill all fields"); return; }
+    if(np!==cp){ toast("❌ Passwords don't match"); return; }
+    if(np.length<4){ toast("❌ Min 4 characters"); return; }
+    const stored=await LDB.get("settings","user_"+S.user.username);
+    if(!stored||stored.value.hash!==await sha(op)){ toast("❌ Current password is wrong"); return; }
+    // Save new password and clear default password flag
+    const updated = {...stored.value, hash:await sha(np), usingDefaultPw:false};
+    await LDB.put("settings",{key:"user_"+S.user.username, value:updated});
+    // Update session too
+    S.usingDefaultPw = false;
+    S.user = {...S.user, usingDefaultPw:false};
+    await LDB.put("settings",{key:"session", value:S.user});
+    toast("✅ Password updated successfully! Warning banner removed.");
+    document.getElementById("opw").value="";
+    document.getElementById("npw").value="";
+    document.getElementById("cpw").value="";
+    mk(); // re-render to remove warning banner
+  };
+  mk();
+}
+
+// ══════════════════════════════════════════════════════
+//  EXPORT & SYNC PAGE
+// ══════════════════════════════════════════════════════
+function renderExport(p){
+  const today  = new Date().toDateString();
+  const todC   = S.patients.filter(x=>new Date(x.createdAt).toDateString()===today).length;
+  const rev    = S.patients.reduce((s,x)=>s+Number(x.totalAmount||0),0);
+  const bal    = S.patients.reduce((s,x)=>s+Number(x.balance||0),0);
+  let ef = p.dataset.ef||"today";
+
+  p.innerHTML = `
+  <div class="sync-banner">
+    <h3>🔄 4-Phone Sync</h3>
+    <p style="margin-top:6px">
+      ${S.lastSync ? `✅ Last synced: <strong>${S.lastSync}</strong>` : "⚠️ Not synced yet"}
+      · ${S.online ? "🟢 Online" : "🔴 Offline"}
+    </p>
+    <button class="btn btn-fw mt8" style="background:rgba(255,255,255,.22);color:#fff;border:1.5px solid rgba(255,255,255,.4)"
+      onclick="manualSync();setTimeout(()=>renderExport(document.getElementById('pages')),3000)">
+      ${S.syncing?`<div class="spin" style="border-top-color:#fff"></div> Syncing…`:"🔄 Sync All 4 Phones Now"}
+    </button>
+    <p style="font-size:11px;opacity:.75;margin-top:8px;line-height:1.5">
+      All 4 team members must be on the same hotspot or Wi-Fi. Tap sync on each phone one by one.
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="card-ttl" style="margin-bottom:4px">📊 Export to CSV / Google Sheets</div>
+    <p style="font-size:12px;color:var(--mu);margin-bottom:12px">Download data and import into Google Sheets, or send via WhatsApp to admin.</p>
+    <div class="tabbar">
+      <button class="tbt ${ef==="today"?"on":""}" onclick="sEF('today')">Today (${todC})</button>
+      <button class="tbt ${ef==="all"?"on":""}" onclick="sEF('all')">All Patients (${S.patients.length})</button>
+    </div>
+    <div class="flex gap8">
+      <button class="btn btn-ok btn-fw" onclick="xCSV()">⬇️ Download CSV</button>
+      <button class="btn btn-wa btn-fw" onclick="xCSV();toast('📤 Download done — share the file via WhatsApp')">💬 Share</button>
+    </div>
+    <p style="font-size:11px;color:var(--mu);margin-top:8px;line-height:1.6">
+      💡 Google Sheets → File → Import → Upload CSV file.<br>
+      Or share the downloaded CSV via WhatsApp to admin.
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="card-ttl" style="margin-bottom:14px">📈 Clinic Summary</div>
+    <div class="ir"><span class="ir-l">Total Patients</span><span class="ir-v fw7">${S.patients.length}</span></div>
+    <div class="ir"><span class="ir-l">Today's Visits</span><span class="ir-v fw7">${todC}</span></div>
+    <div class="ir"><span class="ir-l">Consented Cases</span><span class="ir-v fw7">${S.patients.filter(x=>x.consentLocked).length}</span></div>
+    <div class="ir"><span class="ir-l">Total Revenue</span><span class="ir-v fw7 text-ok">${fmtMoney(rev)}</span></div>
+    <div class="ir"><span class="ir-l">Outstanding Balance</span><span class="ir-v fw7 text-dn">${fmtMoney(bal)}</span></div>
+    <div class="ir"><span class="ir-l">Pending Consent</span><span class="ir-v fw7 text-pr">${S.patients.filter(x=>!x.consentLocked).length}</span></div>
+  </div>`;
+
+  window.sEF = v => { p.dataset.ef=v; ef=v; renderExport(p); };
+  window.xCSV = () => {
+    const data = ef==="today"
+      ? S.patients.filter(x=>new Date(x.createdAt).toDateString()===today)
+      : S.patients;
+    if(!data.length){ toast("⚠️ No data to export"); return; }
+    const hdr = ["ID","Name","Age","Gender","Phone","Address","Diagnosis",
+      "Tooth Types","Procedures","Medicines","Ointments","Caps",
+      "Total Amount","Advance Paid","Balance","Next Visit",
+      "Consent Signed","Notes","Registered Date"];
+    const rows = data.map(x=>[
+      x.id, x.name, x.age, x.gender, x.phone, x.address, x.diagnosis,
+      (x.toothTypes||[]).join("; "), (x.procedures||[]).join("; "),
+      (x.medicines||[]).join("; "), (x.ointments||[]).join("; "),
+      (x.caps||[]).join("; "),
+      x.totalAmount, x.advancePaid, x.balance, x.nextVisit,
+      x.consentLocked?"Yes":"No", x.notes,
+      fmtDate(x.createdAt)
+    ]);
+    const csv = [hdr,...rows].map(r=>r.map(v=>`"${(v||"").toString().replace(/"/g,'""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF"+csv,{type:"text/csv;charset=utf-8"}]));
+    a.download = `${BRAND.name.replace(/\s/g,"_")}_${ef}_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click(); toast("✅ CSV downloaded!");
+  };
+}
+
+// ══════════════════════════════════════════════════════
+//  NETWORK MONITORING
+// ══════════════════════════════════════════════════════
+window.addEventListener("online", () => {
+  S.online = true; updateSyncUI();
+  toast("📶 Back online — syncing all devices…");
+  syncNow();
+});
+window.addEventListener("offline", () => {
+  S.online = false; updateSyncUI();
+  toast("📵 Offline — working locally");
+});
+
+// Auto-sync when user returns to the app (e.g. switches tabs or comes back from WhatsApp)
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible" && S.user && S.online){
+    // Only sync if last sync was more than 60 seconds ago
+    const now = Date.now();
+    if(!S._lastSyncTime || (now - S._lastSyncTime) > 60000){
+      syncNow();
+    }
+  }
+});
+
+// ══════════════════════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════════════════════
+document.querySelectorAll(".ni").forEach(b =>
+  b.addEventListener("click", () => setTab(b.dataset.tab))
+);
+
+// ══════════════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════════════
+(async () => {
+  // Seed defaults if first run
+  const cats = await LDB.getAll("categories");
+  if(!cats.length){
+    for(const c of DEF_CATS) await LDB.put("categories",c);
+    for(const i of DEF_INV)  await LDB.put("inventory",i);
+  }
+  // Check session
+  const sess = await LDB.get("settings","session");
+  if(sess?.value){
+    S.user = sess.value;
+    S.usingDefaultPw = sess.value.usingDefaultPw === true;
+    document.getElementById("loginWrap").style.display  = "none";
+    document.getElementById("topbar").style.display     = "";
+    document.getElementById("syncStrip").style.display  = "";
+    document.getElementById("pages").style.display      = "";
+    document.getElementById("bnav").style.display       = "";
+    document.getElementById("tbName").textContent = BRAND.name;
+    document.getElementById("tbLogo").textContent = BRAND.logo;
+    await loadLocal(); updateSyncUI(); render();
+    if(S.online) syncNow();
+  } else {
+    renderLogin();
+  }
+})();
+</script>
+</body>
+</html>
