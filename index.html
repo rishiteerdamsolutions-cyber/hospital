@@ -35,14 +35,15 @@
   --sh2: 0 8px 32px rgba(0,0,0,.12);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden}
+html,body{height:100%;overflow:auto}
 body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4,h5{font-family:'Outfit',sans-serif}
 button{font-family:'DM Sans',sans-serif;cursor:pointer}
 input,select,textarea{font-family:'DM Sans',sans-serif}
 
 /* ── App Shell ── */
-#root{height:100vh;max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:var(--cd);position:relative;box-shadow:0 0 60px rgba(0,0,0,.15)}
+#root{min-height:100vh;max-width:430px;margin:0 auto;display:flex;flex-direction:column;background:var(--cd);position:relative;box-shadow:0 0 60px rgba(0,0,0,.15)}
+#root.app-mode{height:100vh;overflow:hidden}
 
 /* ── Top Bar ── */
 #topbar{background:var(--cd);padding:12px 16px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid var(--br);position:relative;z-index:50;flex-shrink:0}
@@ -67,12 +68,12 @@ input,select,textarea{font-family:'DM Sans',sans-serif}
 @keyframes sp{to{transform:rotate(360deg)}}
 
 /* ── Pages ── */
-#pages{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 14px 80px;scroll-behavior:smooth}
+#pages{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 14px 90px;scroll-behavior:smooth;height:0}
 #pages::-webkit-scrollbar{width:3px}
 #pages::-webkit-scrollbar-thumb{background:var(--br);border-radius:2px}
 
 /* ── Bottom Nav ── */
-#bnav{background:var(--cd);border-top:1.5px solid var(--br);display:flex;position:absolute;bottom:0;left:0;right:0;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+#bnav{background:var(--cd);border-top:1.5px solid var(--br);display:flex;width:100%;z-index:50;padding-bottom:env(safe-area-inset-bottom);flex-shrink:0}
 .ni{flex:1;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;color:var(--mu);font-size:9.5px;font-weight:500;letter-spacing:.2px;transition:color .18s}
 .ni.on{color:var(--pr)}
 .ni-ic{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .18s}
@@ -215,12 +216,12 @@ input,select,textarea{font-family:'DM Sans',sans-serif}
 .bill-ft{background:var(--bg);padding:12px 16px;text-align:center;font-size:10.5px;color:var(--mu);border-top:1px solid var(--br);line-height:1.6}
 
 /* ── Login ── */
-.login-screen{min-height:100%;background:linear-gradient(160deg,var(--pr) 0%,var(--sc) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;position:relative;overflow:hidden}
-.login-screen::before{content:'🦷';position:absolute;font-size:200px;opacity:.04;top:50%;left:50%;transform:translate(-50%,-55%)}
+.login-screen{min-height:100vh;background:linear-gradient(160deg,var(--pr) 0%,var(--sc) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;position:relative;overflow-y:auto}
+.login-screen::before{content:'🦷';position:absolute;font-size:200px;opacity:.04;top:50%;left:50%;transform:translate(-50%,-55%);pointer-events:none}
 .login-logo{width:80px;height:80px;background:rgba(255,255,255,.18);border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:40px;margin-bottom:14px;backdrop-filter:blur(10px);box-shadow:0 8px 32px rgba(0,0,0,.15)}
 .login-name{font-family:'Outfit',sans-serif;font-weight:900;font-size:28px;color:#fff;text-align:center;letter-spacing:-.3px}
 .login-sub{font-size:13px;color:rgba(255,255,255,.72);margin-top:5px;margin-bottom:32px}
-.login-card{background:#fff;border-radius:24px;padding:26px 22px;width:100%;max-width:340px;box-shadow:0 24px 80px rgba(0,0,0,.22)}
+.login-card{background:#fff;border-radius:24px;padding:26px 22px;width:100%;max-width:340px;box-shadow:0 24px 80px rgba(0,0,0,.22);position:relative;z-index:1}
 
 /* ── Toast ── */
 .toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:var(--tx);color:#fff;padding:11px 22px;border-radius:50px;font-size:13px;font-weight:500;z-index:9999;animation:ti .28s ease;white-space:nowrap;max-width:90vw;box-shadow:0 4px 20px rgba(0,0,0,.25);pointer-events:none}
@@ -695,7 +696,8 @@ window.doSignup = async () => {
 async function loginAs(user){
   await LDB.put("settings",{key:"session",value:user});
   S.user = user;
-  // Hide login, show app shell
+  // Switch to app mode
+  document.getElementById("root").classList.add("app-mode");
   document.getElementById("loginWrap").style.display  = "none";
   document.getElementById("topbar").style.display     = "flex";
   document.getElementById("syncStrip").style.display  = "flex";
@@ -710,9 +712,14 @@ async function loginAs(user){
 
 window.doLogout = async () => {
   await LDB.del("settings","session");
-  S.user=null; S.tab="home";
+  S.user=null; S.tab="home"; S.usingDefaultPw=false;
+  document.getElementById("root").classList.remove("app-mode");
+  document.getElementById("loginWrap").style.display = "";
+  document.getElementById("topbar").style.display    = "none";
+  document.getElementById("syncStrip").style.display = "none";
+  document.getElementById("pages").style.display     = "none";
+  document.getElementById("bnav").style.display      = "none";
   document.querySelectorAll(".ni").forEach((b,i)=>b.classList.toggle("on",i===0));
-  render();
 };
 
 // ══════════════════════════════════════════════════════
@@ -1623,7 +1630,8 @@ document.querySelectorAll(".ni").forEach(b =>
   if(sess?.value){
     S.user = sess.value;
     S.usingDefaultPw = sess.value.usingDefaultPw === true;
-    // Hide login, show app
+    // Switch to app mode
+    document.getElementById("root").classList.add("app-mode");
     document.getElementById("loginWrap").style.display  = "none";
     document.getElementById("topbar").style.display     = "flex";
     document.getElementById("syncStrip").style.display  = "flex";
